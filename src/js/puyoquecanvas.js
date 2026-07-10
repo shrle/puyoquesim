@@ -63,7 +63,7 @@ export default class PuyoqueCanvas {
     this.highlightPuyoMap = this.array2dInit(
       this.field.width,
       this.field.height,
-      false,
+      false
     );
 
     document.querySelector(selecter).appendChild(this.app.view);
@@ -120,7 +120,7 @@ export default class PuyoqueCanvas {
       deletePuyoNum,
       deleteColorList,
       deletePrismNum,
-      chainNum,
+      chainNum
     ) {};
 
     this.dropSpeed = 5;
@@ -130,7 +130,7 @@ export default class PuyoqueCanvas {
     await PIXI.Assets.load([rd + "img/puyos.json", rd + plusSvgPath]).then(
       () => {
         this.onAssetsLoaded();
-      },
+      }
     );
   }
 
@@ -167,7 +167,7 @@ export default class PuyoqueCanvas {
     this.highlightPuyoMap = this.array2dInit(
       this.field.width,
       this.field.height,
-      false,
+      false
     );
   }
 
@@ -187,7 +187,7 @@ export default class PuyoqueCanvas {
     this.selectedField = this.array2dInit(
       this.field.width,
       this.field.height,
-      false,
+      false
     );
     /*
     for (let y = 0; y < this.field.height; y++) {
@@ -296,7 +296,7 @@ export default class PuyoqueCanvas {
           c.x + sprite.x + hitX,
           c.y + sprite.y + hitY,
           width,
-          height,
+          height
         );
 
         lineSprites.push(sprite);
@@ -362,7 +362,7 @@ export default class PuyoqueCanvas {
     if (nextFieldHeight > 0) {
       for (let x = 0; x < this.field.width; x++) {
         let sprite = new PIXI.Sprite(
-          this.puyoTextures[this.field.getNextColor(x) + 9],
+          this.puyoTextures[this.field.getNextColor(x) + 9]
         );
         sprite.scale.x = nextScale;
         sprite.scale.y = nextScale;
@@ -373,7 +373,7 @@ export default class PuyoqueCanvas {
           sprite.x,
           sprite.y,
           sprite.width,
-          sprite.height,
+          sprite.height
         );
 
         this.nextPuyoSprites.push(sprite);
@@ -436,7 +436,7 @@ export default class PuyoqueCanvas {
       this.boostAreaContainer,
       this.fieldContainer,
       this.selectedPuyoContainer,
-      this.selectGraph,
+      this.selectGraph
     );
     this.app.stage.addChild(this.container, this.touchContainer);
 
@@ -727,7 +727,7 @@ export default class PuyoqueCanvas {
         deletePuyoNum,
         deleteColorList,
         deletePrismNum,
-        this.chainNum,
+        this.chainNum
       );
       this.chainNum++;
       this.setFloatingPuyo();
@@ -922,7 +922,7 @@ export default class PuyoqueCanvas {
         p.x * this.puyoWidth,
         p.y * this.puyoHeight + this.nextHeight,
         this.puyoWidth,
-        this.puyoHeight,
+        this.puyoHeight
       );
     }
 
@@ -1119,5 +1119,11 @@ export default class PuyoqueCanvas {
       if (this.isSelected(p.x, p.y)) return true;
     }
     return false;
+  }
+
+  setDropSpeed(speed) {
+    console.log("drop speed");
+    console.dir(speed);
+    this.dropSpeed = speed;
   }
 }

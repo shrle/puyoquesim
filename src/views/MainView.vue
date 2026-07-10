@@ -93,6 +93,18 @@
         </div>
       </div>
       <article class="settings">
+        <label for="dropSpeed">落下速度</label>
+        <div>
+          <input
+            type="range"
+            id="dropSpeed"
+            min="5"
+            max="100"
+            step="1"
+            v-model="dropSpeed"
+          />
+          <span style="margin-left: 10px">{{ dropSpeed }}</span>
+        </div>
         <label for="historyIndex">
           <span class="material-symbols-outlined"> schedule </span>
           履歴
@@ -444,6 +456,7 @@ export default {
       canvas: {},
       selectRoute: new Route(), // readonly
       selectRouteLengthMax: 5,
+      dropSpeed: 5,
       history: [],
       historyIndex: 0,
       historyMaxLength: 50,
@@ -517,6 +530,9 @@ export default {
     },
   },
   watch: {
+    dropSpeed: function () {
+      this.canvas.setDropSpeed(parseInt(this.dropSpeed));
+    },
     erasePuyoLength: function () {
       this.canvas.setErasePuyoLength(this.erasePuyoLength);
       this.setParam();
