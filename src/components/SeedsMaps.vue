@@ -64,6 +64,7 @@ export default {
         { id: "paintYellow", name: "黄ぬりかえ" },
         { id: "paintRed", name: "赤ぬりかえ" },
         { id: "paintGreen", name: "緑ぬりかえ" },
+        { id: "arena", name: "ビンゴアリーナ" },
         //{ id: "", name: "" },
       ],
       chanceMap: "",

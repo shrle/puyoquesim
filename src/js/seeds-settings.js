@@ -78,6 +78,17 @@ const settings = {
     color: puyoColor.green,
     selectRouteBehavior: "paint",
   },
+
+  arena: {
+    maps: maps.arena,
+    name: "ビンゴアリーナ",
+    erasePuyoLength: 4,
+    chainCorrection: 1,
+    eraseAssumedPuyoLength: 3,
+    eraseBlankNum: 3,
+    color: puyoColor.red,
+    selectRouteBehavior: "delete",
+  },
 };
 
 export default settings;

@@ -89,66 +89,72 @@ const boostAreaMaps = {
     code: "KSYagop",
     color: "red",
   },
-  amamiharuka: {
+  Amamiharuka: {
     id: "P",
     name: "天海春香",
     code: "JMWaejnp",
     color: "red",
   },
-  kisaragichihaya: {
+  Kisaragichihaya: {
     id: "Q",
     name: "如月千早",
     code: "IOSbfhsv",
     color: "blue",
   },
-  hoshimiki: {
+  Hoshimiki: {
     id: "R",
     name: "星井美希",
     code: "KPTZclru",
     color: "yellow",
   },
-  feli: {
+  Feli: {
     id: "S",
     name: "フェーリ",
     code: "KTUcijq",
     color: "purple",
   },
-  lemres: {
+  Lemres: {
     id: "T",
     name: "レムレス",
     code: "OVdemuv",
     color: "green",
   },
-  ally: {
+  Ally: {
     id: "U",
     name: "アリィ",
     code: "MUfknrt",
     color: "green",
   },
-  rafisol: {
+  Rafisol: {
     id: "V",
     name: "ラフィソル",
     code: "NWbelms",
     color: "purple",
   },
-  accord: {
+  Accord: {
     id: "W",
     name: "アコール先生",
     code: "LRYZior",
     color: "blue",
   },
 
-  satan: {
+  Satan: {
     id: "X",
     name: "サタン",
     code: "PWdfnuv",
     color: "green",
   },
 
-  ecolo: {
+  Ecolo: {
     id: "Y",
     name: "エコロ",
     code: "MTcjlqs",
+    color: "yellow",
+  },
+  SummerWitch: {
+    id: "Z",
+    name: "なつあつめのウィッチ",
+    code: "QUZhjkqrt",
     color: "yellow",
   },
   /*
@@ -177,17 +183,17 @@ const idToBoostAreaMapName = {
   M: "Lidelle",
   N: "Serilly",
   O: "Harpy",
-  P: "amamiharuka",
-  Q: "kisaragichihaya",
-  R: "hoshimiki",
-  S: "feli",
-  T: "lemres",
-  U: "ally",
-  V: "rafisol",
-  W: "accord",
-  X: "satan",
-  Y: "ecolo",
-  Z: "",
+  P: "Amamiharuka",
+  Q: "Kisaragichihaya",
+  R: "Hoshimiki",
+  S: "Feli",
+  T: "Lemres",
+  U: "Ally",
+  V: "Rafisol",
+  W: "Accord",
+  X: "Satan",
+  Y: "Ecolo",
+  Z: "SummerWitch",
   a: "",
   b: "",
   c: "",
