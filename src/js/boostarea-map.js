@@ -157,6 +157,18 @@ const boostAreaMaps = {
     code: "QUZhjkqrt",
     color: "yellow",
   },
+  Morris: {
+    id: "Morris",
+    name: "モーリス",
+    code: "OXefntu",
+    color: "blue",
+  },
+  Loco: {
+    id: "Loco",
+    name: "ロコ",
+    code: "IRSbhjo",
+    color: "yellow",
+  },
   /*
     : {
         id:"",
@@ -194,8 +206,8 @@ const idToBoostAreaMapName = {
   X: "Satan",
   Y: "Ecolo",
   Z: "SummerWitch",
-  a: "",
-  b: "",
+  a: "Morris",
+  b: "Loco",
   c: "",
   d: "",
   e: "",
