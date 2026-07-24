@@ -158,13 +158,13 @@ const boostAreaMaps = {
     color: "yellow",
   },
   Morris: {
-    id: "Morris",
+    id: "a",
     name: "モーリス",
     code: "OXefntu",
     color: "blue",
   },
   Loco: {
-    id: "Loco",
+    id: "b",
     name: "ロコ",
     code: "IRSbhjo",
     color: "yellow",
