@@ -81,6 +81,7 @@ export default class PuyoqueCanvas {
     this.selectRoute = new Route();
     this.selectedField = [];
     this.selectRouteLengthMax = 5;
+    this.deletePuyos = [];
     this.deleteBoostAreaTotalCount = 0;
     /** ぷよつかい大会のスコア */
     this.deleteScore = 0;
@@ -106,6 +107,7 @@ export default class PuyoqueCanvas {
     this.selectRouteListeners = [];
     this.chainStartListeners = [];
     this.chainListeners = [];
+    this.deletePuyoListener = [];
     this.allClearListeners = [];
     this.chainEndListeners = [];
 
@@ -598,6 +600,9 @@ export default class PuyoqueCanvas {
   addAllClearListener(func) {
     this.allClearListeners.push(func);
   }
+  addDeletePuyoListener(func) {
+    this.deletePuyoListener.push(func);
+  }
 
   chainStart() {
     for (const func of this.chainStartListeners) {
@@ -608,6 +613,7 @@ export default class PuyoqueCanvas {
     this.chainNum = 0;
     this.deleteBoostAreaTotalCount = 0;
     this.deleteScore = 0;
+    this.deletePuyos = [];
 
     if (this.paintColor === -1) this.deleteSelectPuyo();
     else {
@@ -635,13 +641,21 @@ export default class PuyoqueCanvas {
     this.isChain = false;
 
     for (const func of this.chainEndListeners) {
-      func(this.chainNum, this.deleteBoostAreaTotalCount, this.deleteScore);
+      func(
+        this.chainNum,
+        this.deletePuyos,
+        this.deleteBoostAreaTotalCount,
+        this.deleteScore
+      );
     }
   }
 
   chain() {
     this.field.dropHoldFoatingPuyo();
+
     this.deleteFloatingPuyoSprites();
+
+    const puyo = this.field.getNextPuyo(7);
 
     for (const func of this.chainListeners) {
       func();
@@ -661,11 +675,29 @@ export default class PuyoqueCanvas {
 
     this.field.searchLinkPuyos(targetLength, (points, color) => {
       chained = true;
+
       deleteBoostAreaCount = 0;
       deleteScore = 0;
       for (const point of points) {
+        const puyo = this.field.getPuyo(point.x, point.y);
+        this.deletePuyos.push(puyo);
+        for (const func of this.deletePuyoListener) {
+          func(point.x, point.y, puyo);
+        }
+
+        // 消えるぷよに隣接している各マスを処理する
         this.field.targetAround(point.x, point.y, (x, y, color) => {
+          const puyo = this.field.getPuyo(x, y);
+          this.deletePuyos.push(puyo);
+
+          /**
+           * 消えるか調べるためのフラグ
+           * ハート、プリズム、おじゃまなどは消える
+           */
+          let isDelete = false;
+
           if (color === puyoColor.heart) {
+            isDelete = true;
             deleteHeartNum++;
             if (this.field.isBoostArea(x, y)) {
               deleteBoostAreaCount++;
@@ -675,6 +707,7 @@ export default class PuyoqueCanvas {
             }
             this.field.deletePuyo(x, y);
           } else if (color === puyoColor.prism) {
+            isDelete = true;
             deletePuyoNum++;
             deletePrismNum++;
             if (this.field.isBoostArea(x, y)) {
@@ -685,6 +718,7 @@ export default class PuyoqueCanvas {
             }
             this.field.deletePuyo(x, y);
           } else if (color === puyoColor.ojama) {
+            isDelete = true;
             deletePuyoNum++;
             if (this.field.isBoostArea(x, y)) {
               deleteBoostAreaCount++;
@@ -695,6 +729,13 @@ export default class PuyoqueCanvas {
             this.field.deletePuyo(x, y);
           } else if (color === puyoColor.kataPuyo) {
             this.field.setColor(x, y, puyoColor.ojamaChanging);
+          }
+
+          if (isDelete) {
+            // 隣接マスが消えたときのイベント処理
+            for (const func of this.deletePuyoListener) {
+              func(x, y, puyo);
+            }
           }
         });
         if (this.field.isBoostArea(point.x, point.y)) {
@@ -792,9 +833,9 @@ export default class PuyoqueCanvas {
     }
 
     for (const puyo of puyos) {
-      let floatingPuyo = new PIXI.Sprite(this.puyoTextures[puyo.color]);
-      floatingPuyo.puyoColor = puyo.color;
-      floatingPuyo.puyoChance = puyo.chance;
+      let floatingPuyo = new PIXI.Sprite(this.puyoTextures[puyo.puyo.color]);
+      floatingPuyo.puyoColor = puyo.puyo.color;
+      floatingPuyo.puyoChance = puyo.puyo.chance;
 
       floatingPuyo.scale.x = this.puyoScale;
       floatingPuyo.scale.y = this.puyoScale;
@@ -814,9 +855,9 @@ export default class PuyoqueCanvas {
       return;
     }
     for (const puyo of puyos) {
-      let floatingPuyo = new PIXI.Sprite(this.puyoTextures[puyo.color]);
-      floatingPuyo.puyoColor = puyo.color;
-      floatingPuyo.puyoChance = puyo.chance;
+      let floatingPuyo = new PIXI.Sprite(this.puyoTextures[puyo.puyo.color]);
+      floatingPuyo.puyoColor = puyo.puyo.color;
+      floatingPuyo.puyoChance = puyo.puyo.chance;
 
       floatingPuyo.scale.x = this.puyoScale;
       floatingPuyo.scale.y = this.puyoScale;
@@ -1122,8 +1163,6 @@ export default class PuyoqueCanvas {
   }
 
   setDropSpeed(speed) {
-    console.log("drop speed");
-    console.dir(speed);
     this.dropSpeed = speed;
   }
 }

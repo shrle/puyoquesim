@@ -9,15 +9,17 @@ class Puyo {
    * @param {PuyoqueStd.puyoColor} color
    * @param {boolean} chance
    * @param {boolean} plus
+   * @param {Number?} id
    */
-  constructor(color, chance, plus) {
+  constructor(color, chance = false, plus = false, id = null) {
+    this.id = id;
     this.color = color;
     this.chance = chance;
     this.plus = plus;
   }
 
   clone() {
-    return new Puyo(this.color, this.chance, this.plus);
+    return new Puyo(this.color, this.chance, this.plus, this.id);
   }
 
   /**
@@ -142,17 +144,13 @@ class FloatingPuyo {
    * 浮遊しているぷよの情報
    * @param {number} x
    * @param {number} y
-   * @param {PuyoqueStd.puyoColor} color
-   * @param {boolean} chance
-   * @param {boolean} plus
+   * @param {Puyo} puyo
    * @param {number} dropStep 落下する段数
    */
-  constructor(x, y, color, chance, plus, dropStep) {
+  constructor(x, y, puyo, dropStep) {
     this.x = x;
     this.y = y;
-    this.color = color;
-    this.chance = chance;
-    this.plus = plus;
+    this.puyo = puyo;
     this.dropStep = dropStep;
   }
 }
@@ -300,6 +298,9 @@ class Field {
     this.mapRecord = [];
 
     this.clear();
+    /**
+     * @type {FloatingPuyo[]}
+     */
     this.floatingPuyo = [];
 
     /**
@@ -423,13 +424,13 @@ class Field {
 
     for (let x = 0; x < copyField.width; x++) {
       const n = copyField.getNextPuyo(x);
-      this.setNextPuyo(x, n.color, n.chance, n.plus);
+      this.setNextPuyoData(x, n.color, n.chance, n.plus, n.id);
     }
 
     for (let y = 0; y < copyField.height; y++) {
       for (let x = 0; x < copyField.width; x++) {
         const m = copyField.getPuyo(x, y);
-        this.setPuyo(x, y, m.color, m.chance, m.plus);
+        this.setPuyo(x, y, m);
       }
     }
   }
@@ -491,6 +492,11 @@ class Field {
     this.map[y][x].plus = true;
   }
 
+  getId(x, y) {
+    if (!this.isRangeField(x, y)) return false;
+    return this.map[y][x].id;
+  }
+
   countPointsToPlus(points) {
     let count = 0;
     for (const p of points) {
@@ -500,14 +506,34 @@ class Field {
     return count;
   }
 
+  /*
   setPuyo(x, y, color, isChance, isPlus) {
     if (!this.isRangeField(x, y)) return;
     this.map[y][x].color = color;
     this.map[y][x].chance = isChance;
     this.map[y][x].plus = isPlus;
+  }*/
+
+  /**
+   *
+   * @param {Number} x
+   * @param {Number} y
+   * @param {Puyo} puyo
+   * @returns
+   */
+  setPuyo(x, y, puyo) {
+    if (!this.isRangeField(x, y)) return;
+    if (!(puyo instanceof Puyo)) return;
+    this.map[y][x] = puyo;
+  }
+
+  setPuyoId(x, y, id) {
+    if (!this.isRangeField(x, y)) return;
+    this.map[y][x].id = id;
   }
 
   setNextColor(x, color) {
+    console.dir("setNextColor");
     if (!this.isRangeField(x, 0)) return;
     this.next[x].color = color;
   }
@@ -527,11 +553,29 @@ class Field {
     }
   }
 
-  setNextPuyo(x, color, isChance, isPlus) {
+  /**
+   *
+   * @param {Number} x
+   * @param {Puyo} puyo
+   * @returns
+   */
+  setNextPuyo(x, puyo) {
     if (!this.isRangeField(x, 0)) return;
-    this.next[x].color = color;
-    this.next[x].chance = isChance;
-    this.next[x].plus = isPlus;
+    this.next[x] = puyo;
+  }
+
+  /**
+   *
+   * @param {Number} x
+   * @param {PuyoqueStd.puyoColor} color
+   * @param {bool} chance
+   * @param {bool} plus
+   * @param {Number?} id
+   * @returns
+   */
+  setNextPuyoData(x, color, chance, plus, id) {
+    if (!this.isRangeField(x, 0)) return;
+    this.next[x] = new Puyo(color, chance, plus, id);
   }
 
   setNextNextPuyo(x, y, color, isChance, isPlus) {
@@ -551,10 +595,12 @@ class Field {
 
   getNextPuyo(x) {
     if (!this.isRangeField(x, 0)) return null;
+
     return this.next[x];
   }
   getNextColor(x) {
     if (!this.isRangeField(x, 0)) return PuyoqueStd.puyoColor.blank;
+
     return this.next[x].color;
   }
 
@@ -592,7 +638,8 @@ class Field {
   }
 
   deletePuyo(x, y) {
-    this.setPuyo(x, y, PuyoqueStd.puyoColor.blank, false, false);
+    const puyo = new Puyo(PuyoqueStd.puyoColor.blank, false, false);
+    this.setPuyo(x, y, puyo);
   }
 
   deletePuyos(pointList) {
@@ -629,7 +676,6 @@ class Field {
     for (const code of codes) {
       this.setBoostAreaFromCode(code);
     }
-    console.dir(this.boostAreaMap);
   }
 
   isBoostArea(x, y) {
@@ -638,7 +684,7 @@ class Field {
   }
 
   deleteNext(x) {
-    this.setNextPuyo(x, PuyoqueStd.puyoColor.blank, false, false);
+    this.setNextPuyoData(x, PuyoqueStd.puyoColor.blank, false, false);
   }
 
   deleteNextNext(x, y) {
@@ -649,20 +695,20 @@ class Field {
     let color = this.getColor(x, y);
     let chance = this.getChance(x, y);
     let plus = this.getPlus(x, y);
-    return new Puyo(color, chance, plus);
+    let id = this.getId(x, y);
+    return new Puyo(color, chance, plus, id);
   }
 
   nextClone(x) {
-    let color = this.getNextColor(x);
-    let chance = this.getNextChance(x);
-    let plus = this.getNextPlus(x);
-    return new Puyo(color, chance, plus);
+    if (!this.isRangeField(x, 0)) return false;
+    return this.next[x].clone();
   }
 
   setMapColor(map) {
     for (let y = 0; y < this.height; y++) {
       for (let x = 0; x < this.width; x++) {
-        this.setPuyo(x, y, map[y][x], false, false);
+        const puyo = new Puyo(map[y][x], false, false);
+        this.setPuyo(x, y, puyo);
       }
     }
   }
@@ -675,7 +721,7 @@ class Field {
     for (let y = 0; y < this.height; y++) {
       for (let x = 0; x < this.width; x++) {
         const puyo = map[y][x];
-        this.setPuyo(x, y, puyo.color, puyo.chance, puyo.plus);
+        this.setPuyo(x, y, puyo);
       }
     }
   }
@@ -687,7 +733,7 @@ class Field {
   setNextPuyos(nexts) {
     for (let x = 0; x < this.width; x++) {
       const puyo = nexts[x];
-      this.setNextPuyo(x, puyo.color, puyo.chance, puyo.plus);
+      this.setNextPuyoData(x, puyo.color, puyo.chance, puyo.plus, puyo.id);
     }
   }
 
@@ -697,7 +743,7 @@ class Field {
    */
   setNextColors(colors) {
     for (let x = 0; x < this.width; x++) {
-      this.setNextPuyo(x, colors[x], false);
+      this.setNextPuyoData(x, colors[x]);
     }
   }
 
@@ -1062,9 +1108,7 @@ class Field {
         if (this.isBlank(x, y)) blankNum++;
         else if (blankNum > 0) {
           let puyo = this.puyoClone(x, y);
-          puyos.push(
-            new FloatingPuyo(x, y, puyo.color, puyo.chance, puyo.plus, blankNum)
-          );
+          puyos.push(new FloatingPuyo(x, y, puyo, blankNum));
         }
       }
     }
@@ -1129,10 +1173,9 @@ class Field {
       }
       if (blankNum === 0) continue;
       let puyo = this.getNextPuyo(x);
+
       if (!this.isNextBlank(x)) {
-        puyos.push(
-          new FloatingPuyo(x, -1, puyo.color, puyo.chance, puyo.plus, blankNum)
-        );
+        puyos.push(new FloatingPuyo(x, -1, puyo, blankNum));
       }
     }
     return puyos;
@@ -1147,7 +1190,6 @@ class Field {
    * @returns {FloatingPuyo[]}
    */
   getFloatingNextNext() {
-    console.log("getFloatingNextNext");
     let puyos = [];
     let blankNum = 0;
 
@@ -1168,16 +1210,7 @@ class Field {
       if (!this.isNextBlank(x)) {
         // ネクストぷよがある場合
         let puyo = this.getNextPuyo(x);
-        puyos.push(
-          new FloatingPuyo(
-            x,
-            depth,
-            puyo.color,
-            puyo.chance,
-            puyo.plus,
-            blankNum
-          )
-        );
+        puyos.push(new FloatingPuyo(x, depth, puyo, blankNum));
         depth--;
       }
 
@@ -1187,19 +1220,11 @@ class Field {
         let puyo = this.getNextNextPuyo(x, y);
         // ネクネクが存在しないのでこの列はスキップ
         if (puyo.color === PuyoqueStd.puyoColor.blank) break;
-        puyos.push(
-          new FloatingPuyo(
-            x,
-            depth,
-            puyo.color,
-            puyo.chance,
-            puyo.plus,
-            blankNum
-          )
-        );
+        puyos.push(new FloatingPuyo(x, depth, puyo, blankNum));
         depth--;
       }
     }
+
     return puyos;
   }
 
@@ -1278,13 +1303,7 @@ class Field {
         else if (blankQueue.length > 0) {
           let blankPoint = blankQueue.shift();
           let puyo = this.getPuyo(x, y);
-          this.setPuyo(
-            blankPoint.x,
-            blankPoint.y,
-            puyo.color,
-            puyo.chance,
-            puyo.plus
-          );
+          this.setPuyo(blankPoint.x, blankPoint.y, puyo);
           this.deletePuyo(x, y);
           blankQueue.push(new Point(x, y));
         }
@@ -1304,7 +1323,7 @@ class Field {
       }
       if (blankNum === 0) continue;
       let puyo = this.getNextPuyo(x);
-      this.setPuyo(x, blankNum - 1, puyo.color, puyo.chance, puyo.plus);
+      this.setPuyo(x, blankNum - 1, puyo);
       this.deleteNext(x);
     }
   }
@@ -1316,10 +1335,7 @@ class Field {
     for (const puyo of this.floatingPuyo) {
       const x = puyo.x;
       const y = puyo.y + puyo.dropStep;
-      const color = puyo.color;
-      const chance = puyo.chance;
-      const plus = puyo.plus;
-      this.setPuyo(x, y, color, chance, plus);
+      this.setPuyo(x, y, puyo.puyo);
     }
   }
 

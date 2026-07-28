@@ -63,7 +63,13 @@ a {
   justify-content: center;
   align-items: center;
 }
+.text-button:disabled {
+  color: #888888;
+}
 
+.text-button:hover {
+  background-color: #cccccc;
+}
 .text-.primary {
   background-color: #000000;
   color: #ffffff;
@@ -106,6 +112,12 @@ a {
 @layer util {
   .mt-3 {
     margin-top: 10px;
+  }
+
+  .flex {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
   }
 }
 </style>

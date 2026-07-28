@@ -39,7 +39,7 @@
       <!-- canvas -->
       <div id="cv" ref="canvasContainer"></div>
 
-      <article class="replay-container">
+      <section class="replay-container">
         <!--リプレイ ボタン-->
         <button
           class="icon-button"
@@ -65,9 +65,22 @@
         <div v-show="replay.length > 0">
           {{ replayIndex + 1 }} / {{ replay.length }}
         </div>
-      </article>
+      </section>
 
-      <div class="boost-area-picker-container">
+      <div class="mt-3 flex">
+        <button
+          @click="highlightPuyosDisappearBoostArea"
+          class="text-button"
+          :disabled="puyosDisappearBoostArea.length === 0 || replayIndex > 0"
+        >
+          ブーストエリアで消えるぷよを強調
+        </button>
+        <button @click="canvas.cancelHighlightPuyo" class="text-button">
+          解除
+        </button>
+      </div>
+
+      <div class="boost-area-picker-container mt-3">
         <div v-for="(pba, index) in pickedBoostAreas" :key="index">
           <select
             @change="pickBoostArea"
@@ -390,6 +403,7 @@ import seeds from "@/js/seeds-settings";
 import chanceMapList from "@/js/chance-list";
 import { numToUrlSafeChar, UrlSafeCharToNum } from "@/js/url-safe-char-convert";
 import { boostAreaMaps, idToBoostAreaMapName } from "@/js/boostarea-map";
+import array2dInit from "@/js/array2d-init";
 
 class History {
   constructor(map, lastNextPuyos, selectRoute, colorMag, chainNum) {
@@ -420,6 +434,7 @@ export default {
 
     this.paramToSettings();
     if (!this.field) {
+      console.dir("paramToSettings");
       this.field = PuyoqueStd.createField(this.fieldWidth, this.fieldHeight);
       this.field.setMapColor(this.map);
       this.field.setNextColors(this.nextPuyos);
@@ -438,6 +453,7 @@ export default {
     this.canvas.addChainListener(this.chain);
     this.canvas.addChainEndListener(this.chainEnd);
     this.canvas.addAllClearListener(this.allClear);
+    this.canvas.addDeletePuyoListener(this.deletePuyo);
 
     this.selectRoute = this.canvas.selectRoute;
     this.canvas.passSelectRouteLengthMax = this.passSelectRouteLengthMax;
@@ -457,10 +473,13 @@ export default {
       selectRoute: new Route(), // readonly
       selectRouteLengthMax: 5,
       dropSpeed: 5,
+      /** @type{History[]} */
       history: [],
       historyIndex: 0,
       historyMaxLength: 50,
       stopRecordingHistory: false,
+      deletePuyos: [],
+      puyosDisappearBoostArea: [],
       lastMap: [],
       lastNextPuyos: [],
       doujiCorrection: 1,
@@ -588,6 +607,7 @@ export default {
     setPuyoMap(field) {
       const nextPuyos = field.cloneNextPuyos();
       const map = field.cloneMap();
+      //TODO: nextColors
       this.field.setNextPuyos(nextPuyos);
       this.field.setMapPuyo(map);
 
@@ -632,6 +652,7 @@ export default {
       let history = this.history[this.historyIndex];
       if (!history.selectRoute) return;
       this.field.setMapPuyo(history.map);
+      //TODO: nextColors
       this.field.setNextPuyos(history.lastNextPuyos);
       this.selectRoute = history.selectRoute.clone();
       this.canvas.setRoute(this.selectRoute);
@@ -644,6 +665,7 @@ export default {
       this.stopRecordingHistory = true;
       let history = this.history[this.historyIndex];
       this.field.setMapPuyo(history.map);
+      //TODO: nextColors
       this.field.setNextPuyos(history.lastNextPuyos);
       this.selectRoute = history.selectRoute.clone();
       this.canvas.setRoute(this.selectRoute);
@@ -657,7 +679,18 @@ export default {
       // this.canvas.allVisible();
     },
 
+    initPuyosId() {
+      let id = 0;
+      for (let y = 0; y < this.fieldHeight; y++) {
+        for (let x = 0; x < this.fieldWidth; x++) {
+          this.field.setPuyoId(x, y, id);
+          id++;
+        }
+      }
+    },
     chainStart: function (selectRoute) {
+      this.canvas.cancelHighlightPuyo();
+      this.initPuyosId();
       this.usedNextnextchange = false;
       this.colorMag = [0, 0, 0, 0, 0, 0];
       this.deletePrismNum = 0;
@@ -683,8 +716,28 @@ export default {
       });
     },
 
-    chainEnd: function (chainNum, deleteBoostAreaTotalCount, deleteScore) {
+    /**
+     * ぷよが消えるときに呼び出されるメソッド
+     * this.canvas.addDeletePuyoListenerに登録される
+     * @param x 消えた座標
+     * @param y 消えた座標
+     * @param puyo 消えたぷよ
+     */
+    deletePuyo(x, y, puyo) {
+      if (this.field.isBoostArea(x, y)) {
+        //ブーストエリアであれば消えたぷよを記録
+        this.puyosDisappearBoostArea.push(puyo);
+      }
+    },
+
+    chainEnd: function (
+      chainNum,
+      deletePuyos,
+      deleteBoostAreaTotalCount,
+      deleteScore
+    ) {
       this.chainNum = chainNum;
+      this.deletePuyos = deletePuyos;
       this.deleteBoostAreaTotalCount = deleteBoostAreaTotalCount;
       this.deleteScore = deleteScore;
       this.replay.push({
@@ -744,6 +797,30 @@ export default {
       this.field.setNextNextMapColor(map);
     },
 
+    /**
+     * ブーストエリアで消えるぷよを強調表示する
+     */
+    highlightPuyosDisappearBoostArea() {
+      /**  ブーストエリアで消えるぷよのリスト */
+      const puyos = this.puyosDisappearBoostArea;
+      let map = array2dInit(this.fieldWidth, this.fieldHeight, false);
+
+      for (let y = 0; y < this.fieldHeight; y++) {
+        for (let x = 0; x < this.fieldWidth; x++) {
+          // 現在のマスのぷよの情報
+          const p = this.field.getPuyo(x, y);
+
+          // 現在のマスのぷよがブーストエリアで消えるぷよであるかIDで判定
+          const index = puyos.findIndex((e) => e.id === p.id);
+
+          if (index === -1) continue;
+
+          map[y][x] = true;
+        }
+      }
+      this.canvas.setHighlightPuyoMap(map);
+    },
+
     addHistory(map, nextPuyos, selectRoute, colorMag, chainNum) {
       this.history.unshift(
         new History(map, nextPuyos, selectRoute, colorMag, chainNum)
@@ -783,6 +860,7 @@ export default {
       if (this.history.length === 0) return;
       let history = this.history[0];
       this.field.setMapPuyo(history.map);
+      //TODO: nextColors
       this.field.setNextPuyos(history.lastNextPuyos);
       this.selectRoute = [];
       this.canvas.resetRoute();
@@ -816,6 +894,7 @@ export default {
 
     replayNext: function () {
       if (this.replayIndex >= this.replay.length - 1) return;
+      this.canvas.cancelHighlightPuyo();
       this.replayIndex++;
       this.showReplay();
     },
