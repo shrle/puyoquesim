@@ -71,7 +71,7 @@
         <button
           @click="highlightPuyosDisappearBoostArea"
           class="text-button"
-          :disabled="puyosDisappearBoostArea.length === 0 || replayIndex > 0"
+          :disabled="puyosDisappearBoostArea.length === 0"
         >
           ブーストエリアで消えるぷよを強調
         </button>
@@ -801,6 +801,7 @@ export default {
      * ブーストエリアで消えるぷよを強調表示する
      */
     highlightPuyosDisappearBoostArea() {
+      this.replayFirst();
       /**  ブーストエリアで消えるぷよのリスト */
       const puyos = this.puyosDisappearBoostArea;
       let map = array2dInit(this.fieldWidth, this.fieldHeight, false);
