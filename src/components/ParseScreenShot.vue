@@ -233,7 +233,7 @@ export default {
           }
           //map[y][x] = color;
           if (color !== -1) {
-            this.field.setPuyo(x, y, color, false, isPlus);
+            this.field.setPuyoData(x, y, color, false, isPlus);
           }
         }
       }

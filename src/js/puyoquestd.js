@@ -524,7 +524,12 @@ class Field {
   setPuyo(x, y, puyo) {
     if (!this.isRangeField(x, y)) return;
     if (!(puyo instanceof Puyo)) return;
-    this.map[y][x] = puyo;
+    this.map[y][x] = puyo.clone();
+  }
+
+  setPuyoData(x, y, color, chance, plus, id) {
+    if (!this.isRangeField(x, y)) return;
+    this.map[y][x] = new Puyo(color, chance, plus, id);
   }
 
   setPuyoId(x, y, id) {
@@ -561,7 +566,7 @@ class Field {
    */
   setNextPuyo(x, puyo) {
     if (!this.isRangeField(x, 0)) return;
-    this.next[x] = puyo;
+    this.next[x] = puyo.clone();
   }
 
   /**

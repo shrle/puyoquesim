@@ -263,7 +263,7 @@ export default {
           if (!this.field.isBlank(x, y)) continue;
 
           const puyo = this.baseField.getPuyo(x, y);
-          this.field.setPuyo(x, y, puyo.color, puyo.chance, puyo.plus);
+          this.field.setPuyoData(x, y, puyo.color, puyo.chance, puyo.plus);
         }
       }
     },
