@@ -71,7 +71,7 @@
         <button
           @click="highlightPuyosDisappearBoostArea"
           class="text-button"
-          :disabled="puyosDisappearBoostArea.length === 0"
+          :disabled="puyosDisappearBoostAreaIdList.length === 0"
         >
           ブーストエリアで消えるぷよを強調
         </button>
@@ -479,7 +479,7 @@ export default {
       historyMaxLength: 50,
       stopRecordingHistory: false,
       deletePuyos: [],
-      puyosDisappearBoostArea: [],
+      puyosDisappearBoostAreaIdList: [],
       lastMap: [],
       lastNextPuyos: [],
       doujiCorrection: 1,
@@ -694,6 +694,7 @@ export default {
       this.usedNextnextchange = false;
       this.colorMag = [0, 0, 0, 0, 0, 0];
       this.deletePrismNum = 0;
+      this.puyosDisappearBoostAreaIdList = [];
       if (this.isNextPlus) {
         this.field.setNextsPlus();
       }
@@ -726,7 +727,7 @@ export default {
     deletePuyo(x, y, puyo) {
       if (this.field.isBoostArea(x, y)) {
         //ブーストエリアであれば消えたぷよを記録
-        this.puyosDisappearBoostArea.push(puyo);
+        this.puyosDisappearBoostAreaIdList.push(puyo.id);
       }
     },
 
@@ -803,7 +804,7 @@ export default {
     highlightPuyosDisappearBoostArea() {
       this.replayFirst();
       /**  ブーストエリアで消えるぷよのリスト */
-      const puyos = this.puyosDisappearBoostArea;
+      const puyoIds = this.puyosDisappearBoostAreaIdList;
       let map = array2dInit(this.fieldWidth, this.fieldHeight, false);
 
       for (let y = 0; y < this.fieldHeight; y++) {
@@ -812,7 +813,7 @@ export default {
           const p = this.field.getPuyo(x, y);
 
           // 現在のマスのぷよがブーストエリアで消えるぷよであるかIDで判定
-          const index = puyos.findIndex((e) => e.id === p.id);
+          const index = puyoIds.findIndex((id) => id === p.id);
 
           if (index === -1) continue;
 
