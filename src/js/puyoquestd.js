@@ -538,7 +538,6 @@ class Field {
   }
 
   setNextColor(x, color) {
-    console.dir("setNextColor");
     if (!this.isRangeField(x, 0)) return;
     this.next[x].color = color;
   }
@@ -584,16 +583,27 @@ class Field {
   }
 
   setNextNextPuyo(x, y, color, isChance, isPlus) {
-    //TODO: 範囲外チェック
-    this.nextnext[y][x].color = color;
-    this.nextnext[y][x].chance = isChance;
-    this.nextnext[y][x].plus = isPlus;
+    if (!this.isRangeField(x, y)) return;
+    this.nextnext[y][x] = new Puyo(color, isChance, isPlus);
   }
 
-  setNextNextMapColor(map) {
+  setNextNextColor(x, y, color) {
+    if (!this.isRangeField(x, y)) return;
+    this.nextnext[y][x].color = color;
+  }
+
+  setNextNextPuyoMap(map) {
     for (let y = 0; y < this.height; y++) {
       for (let x = 0; x < this.width; x++) {
         this.setNextNextPuyo(x, y, map[y][x], false, false);
+      }
+    }
+  }
+
+  setNextNextColorMap(map) {
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        this.setNextNextColor(x, y, map[y][x], false, false);
       }
     }
   }

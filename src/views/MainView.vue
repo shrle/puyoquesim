@@ -795,7 +795,7 @@ export default {
         [1, 1, 3, 3, 4, 4, 2, 2],
         [3, 3, 0, 0, 0, 0, 4, 4],
       ];
-      this.field.setNextNextMapColor(map);
+      this.field.setNextNextColorMap(map);
     },
 
     /**
