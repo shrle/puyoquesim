@@ -169,6 +169,18 @@ const boostAreaMaps = {
     code: "IRSbhjo",
     color: "yellow",
   },
+  Nina: {
+    id: "c",
+    name: "ニナ",
+    code: "KQYZgpq",
+    color: "green",
+  },
+  Lux: {
+    id: "d",
+    name: "ルクス",
+    code: "PVWckmv",
+    color: "purple",
+  },
   /*
     : {
         id:"",
