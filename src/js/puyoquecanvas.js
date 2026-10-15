@@ -697,6 +697,7 @@ export default class PuyoqueCanvas {
           let isDelete = false;
 
           if (color === puyoColor.heart) {
+            /* ハートボックスを巻き込んだ場合 */
             isDelete = true;
             deleteHeartNum++;
             if (this.field.isBoostArea(x, y)) {
@@ -707,6 +708,7 @@ export default class PuyoqueCanvas {
             }
             this.field.deletePuyo(x, y);
           } else if (color === puyoColor.prism) {
+            /* プリズムを巻き込んだ場合 */
             isDelete = true;
             deletePuyoNum++;
             deletePrismNum++;
@@ -718,6 +720,7 @@ export default class PuyoqueCanvas {
             }
             this.field.deletePuyo(x, y);
           } else if (color === puyoColor.ojama) {
+            /* おじゃまぷよを巻き込んだ場合 */
             isDelete = true;
             deletePuyoNum++;
             if (this.field.isBoostArea(x, y)) {
@@ -728,6 +731,7 @@ export default class PuyoqueCanvas {
             }
             this.field.deletePuyo(x, y);
           } else if (color === puyoColor.kataPuyo) {
+            /* 固ぷよを巻き込んだ場合 */
             this.field.setColor(x, y, puyoColor.ojamaChanging);
           }
 
@@ -739,12 +743,13 @@ export default class PuyoqueCanvas {
           }
         });
         if (this.field.isBoostArea(point.x, point.y)) {
-          deleteBoostAreaCount++;
           if (this.field.isPlus(point.x, point.y)) {
             // ブーストエリアでなおかつプラスぷよ
+            deleteBoostAreaCount += 2;
             deleteScore += 6;
           } else {
             // ブーストエリアで通常ぷよ
+            deleteBoostAreaCount++;
             deleteScore += 3;
           }
         } else {
