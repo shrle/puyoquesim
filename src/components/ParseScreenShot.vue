@@ -255,7 +255,7 @@ export default {
           isPlus = color !== -1;
         }
         if (color !== -1) {
-          this.field.setNextPuyo(x, color, false, isPlus);
+          this.field.setNextPuyoData(x, color, false, isPlus);
         }
       }
     },
