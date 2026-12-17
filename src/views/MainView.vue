@@ -460,6 +460,7 @@ export default {
     this.canvas.setErasePuyoLength(this.erasePuyoLength);
 
     this.setBoostAreas();
+    this.dropSpeed = 10;
   },
   data() {
     return {
@@ -472,7 +473,7 @@ export default {
       canvas: {},
       selectRoute: new Route(), // readonly
       selectRouteLengthMax: 5,
-      dropSpeed: 5,
+      dropSpeed: 15,
       /** @type{History[]} */
       history: [],
       historyIndex: 0,
@@ -494,7 +495,18 @@ export default {
       paintColor: -1,
       editPaintColor: -1,
       atackColor: 0,
-      colorName: ["無", "赤", "青", "黄", "緑", "紫"],
+      colorName: [
+        "無",
+        "赤",
+        "青",
+        "黄",
+        "緑",
+        "紫",
+        "ハート",
+        "プリズム",
+        "おじゃま",
+        "固ぷよ",
+      ],
       colorClassName: [
         "atackRateRed",
         "atackRateBlue",

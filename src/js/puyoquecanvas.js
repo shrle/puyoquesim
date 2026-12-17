@@ -34,6 +34,10 @@ export default class PuyoqueCanvas {
     "next-yellow.png",
     "next-green.png",
     "next-purple.png",
+    "heart.png",
+    "prism.png",
+    "ojama.png",
+    "katapuyo.png",
   ];
 
   /**
